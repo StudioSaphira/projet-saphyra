@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "net.saphyra.fabric.compat.iris.mixin",
-  "plugin": "net.saphyra.fabric.compat.iris.FabricIrisMixinPlugin",
+  "package": "net.saphyra.fabric.visual.api.rendering.lighting.compat.iris.mixin",
+  "plugin": "net.saphyra.fabric.visual.api.rendering.lighting.compat.iris.FabricIrisMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "IrisSourceMixin",

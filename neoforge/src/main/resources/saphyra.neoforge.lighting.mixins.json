@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "net.saphyra.neoforge.mixin.lighting",
+  "package": "net.saphyra.neoforge.visual.api.rendering.lighting.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "LightingShaderMixin",

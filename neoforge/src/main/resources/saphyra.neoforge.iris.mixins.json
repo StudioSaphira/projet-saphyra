@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "net.saphyra.neoforge.compat.iris.mixin",
-  "plugin": "net.saphyra.neoforge.compat.iris.NeoForgeIrisMixinPlugin",
+  "package": "net.saphyra.neoforge.visual.api.rendering.lighting.compat.iris.mixin",
+  "plugin": "net.saphyra.neoforge.visual.api.rendering.lighting.compat.iris.NeoForgeIrisMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "IrisSourceMixin",

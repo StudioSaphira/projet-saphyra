@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "net.saphyra.fabric.mixin",
+  "package": "net.saphyra.fabric.core.api.registry.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CreativeTabSearchMixin"

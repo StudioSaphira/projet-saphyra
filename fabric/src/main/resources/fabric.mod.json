@@ -37,13 +37,13 @@
 
   "entrypoints": {
     "main": [
-      "net.saphyra.fabric.FabricSaphyra"
+      "net.saphyra.fabric.execution.lifecycle.FabricSaphyra"
     ],
     "client": [
-      "net.saphyra.fabric.FabricSaphyraClient"
+      "net.saphyra.fabric.execution.lifecycle.FabricSaphyraClient"
     ],
     "preLaunch": [
-      "net.saphyra.fabric.compat.iris.FabricIrisBootstrap"
+      "net.saphyra.fabric.visual.api.rendering.lighting.compat.iris.FabricIrisBootstrap"
     ]
   },
 

@@ -2,7 +2,7 @@
 
 ## Répartition
 
-Saphyra fournit les interfaces `net.saphyra.common.platform` et leurs implémentations Fabric/NeoForge :
+Saphyra fournit les interfaces `net.saphyra.common.core.api.platform` et `net.saphyra.common.core.api.registry` et leurs implémentations Fabric/NeoForge :
 
 - registres par namespace : blocs, items, BlockItems, entités, BlockEntities, menus et onglets ;
 - identifiants et références différées aux objets enregistrés ;
@@ -28,14 +28,14 @@ Une publication publique n'est pas nécessaire. La commande suivante construit e
 les trois artefacts dans `%USERPROFILE%/.m2/repository`. Elle n'envoie rien sur Internet :
 
 ```powershell
-Set-Location 'I:\Documents\1 - Saphira\6 - Projet Minecraft\6 - Projet Saphyra\2 - Dev\projet-saphyra-1.21.1'
+Set-Location 'I:\Documents\1 - Saphira\6 - Projet Minecraft\4 - Mods\01 - Projet Saphyra\2 - Dev\projet-saphyra-1.21.1'
 .\gradlew.bat publishToMavenLocal
 ```
 
 Puis compiler Genesis :
 
 ```powershell
-Set-Location 'I:\Documents\1 - Saphira\6 - Projet Minecraft\3 - Projet Genesis\1 - mod\SCP Saphira\projet-genesis-1.21.1'
+Set-Location 'I:\Documents\1 - Saphira\6 - Projet Minecraft\4 - Mods\26 - Projet Genesis\2 - Dev\projet-genesis-1.21.1'
 .\gradlew.bat :common:compileJava :fabric:remapJar :neoforge:jar
 ```
 
@@ -48,9 +48,9 @@ Coordonnées actuelles :
 
 | Module consommateur | Dépendance | Configuration |
 | --- | --- | --- |
-| Common | `net.saphyra:saphyra-common-1.21.1:0.1-beta1` | `compileOnly` |
-| Fabric | `net.saphyra:saphyra-fabric-1.21.1:0.1-beta1` | `modImplementation` |
-| NeoForge | `net.saphyra:saphyra-neoforge-1.21.1:0.1-beta1` | `implementation` |
+| Common | `net.saphyra:saphyra-common-1.21.1:0.4` | `compileOnly` |
+| Fabric | `net.saphyra:saphyra-fabric-1.21.1:0.4` | `modImplementation` |
+| NeoForge | `net.saphyra:saphyra-neoforge-1.21.1:0.4` | `implementation` |
 
 Le JAR Common est une API de compilation en noms Mojang, pas un mod à installer.
 Chaque JAR de loader inclut le Common de Saphyra. Le JAR Fabric est remappé en noms
@@ -74,7 +74,7 @@ Sans URL de publication distante configurée, cela écrit uniquement dans `Saphy
 Dans Genesis :
 
 ```powershell
-.\gradlew.bat :fabric:remapJar :neoforge:jar "-PsaphyraRepository=I:/Documents/1 - Saphira/6 - Projet Minecraft/6 - Projet Saphyra/2 - Dev/projet-saphyra-1.21.1/build/repo"
+.\gradlew.bat :fabric:remapJar :neoforge:jar "-PsaphyraRepository=I:/Documents/1 - Saphira/6 - Projet Minecraft/4 - Mods/01 - Projet Saphyra/2 - Dev/projet-saphyra-1.21.1/build/repo"
 ```
 
 ## Passer au dépôt Maven public
@@ -87,11 +87,12 @@ Dans Genesis, fournir `-PsaphyraRepository=https://adresse-de-ton-depot/` et la 
 avec `-Psaphyra_version=...`, ou définir ces propriétés dans les propriétés Gradle locales.
 L'adresse illustrée est un exemple à remplacer ; aucun dépôt distant n'a été publié par cette tâche.
 
-Dans Saphyra, `-PsaphyraVersion=...` permet de fixer la version publiée
-(par défaut : `mod_version-version_typeversion_id`, soit `0.1-beta1`).
+La version publiée provient de `mod_version` dans `gradle.properties` (0.4).
 Un build composite est également possible, mais exige ici de sélectionner correctement les variantes
 nommées/remappées de Loom et celles de NeoForge. Le dépôt Maven local exerce exactement le futur chemin
 de consommation des publications et évite cette complexité supplémentaire.
+
+Après initialisation de Saphyra, `PlatformRegistry.forMod(modId)` résout `PlatformRegistryFactory` via `PlatformServices.extension`. NeoForge utilise le bus du mod propriétaire. Pendant la construction initiale d’un mod, le constructeur explicite permet de fournir directement le bus injecté sans dépendre de l’ordre des constructeurs. Les deux chemins partagent les mêmes implémentations de registre.
 
 ## Ajouter les registres d'un autre mod
 

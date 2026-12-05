@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "net.saphyra.neoforge.compat.sodium",
-  "plugin": "net.saphyra.neoforge.compat.sodium.NeoForgeSodiumMixinPlugin",
+  "package": "net.saphyra.neoforge.visual.api.rendering.lighting.compat.sodium",
+  "plugin": "net.saphyra.neoforge.visual.api.rendering.lighting.compat.sodium.NeoForgeSodiumMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "SodiumShaderLoaderMixin",
