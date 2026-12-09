@@ -1,6 +1,6 @@
 package net.saphyra.fabric.core.api.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 
 import java.util.ArrayList;
@@ -13,15 +13,15 @@ import java.util.Map;
 public final class FabricTabSettings {
     private static final Map<CreativeModeTab, FabricTabConfiguration> SETTINGS =
             new IdentityHashMap<>();
-    private static final Map<ResourceLocation, CreativeModeTab> REGISTERED = new LinkedHashMap<>();
+    private static final Map<Identifier, CreativeModeTab> REGISTERED = new LinkedHashMap<>();
 
     private FabricTabSettings() {}
 
-    static void configure(CreativeModeTab tab, boolean searchBar, ResourceLocation predecessor) {
+    static void configure(CreativeModeTab tab, boolean searchBar, Identifier predecessor) {
         SETTINGS.put(tab, new FabricTabConfiguration(searchBar, predecessor));
     }
 
-    static void register(ResourceLocation id, CreativeModeTab tab) {
+    static void register(Identifier id, CreativeModeTab tab) {
         REGISTERED.put(id, tab);
     }
 

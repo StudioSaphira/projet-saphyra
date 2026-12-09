@@ -1,17 +1,17 @@
 package net.saphyra.fabric.visual.api.rendering;
 
 import java.util.List;
+import net.saphyra.common.visual.api.rendering.ModelParts;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
-import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.saphyra.common.visual.api.rendering.BlockModelProvider;
 import org.jetbrains.annotations.NotNull;
@@ -42,13 +42,9 @@ public final class FabricQuadRetexturing {
     public static void emitQuad(
             @NotNull QuadEmitter emitter,
             @NotNull BakedQuad quad,
-            @NotNull RenderMaterial material
+            @NotNull ChunkSectionLayer material
     ) {
-        emitter.fromVanilla(
-                quad,
-                material,
-                null
-        );
+        emitter.fromBakedQuad(quad).chunkLayer(material);
 
         emitter.emit();
     }
@@ -69,20 +65,16 @@ public final class FabricQuadRetexturing {
             @NotNull BakedQuad copiedQuad,
             int tintOffset
     ) {
-        emitter.fromVanilla(
-                geometryQuad,
-                FabricRenderMaterials.getCutoutMaterial(),
-                geometryQuad.getDirection()
-        );
+        emitter.fromBakedQuad(geometryQuad).chunkLayer(copiedQuad.materialInfo().layer());
 
-        emitter.spriteBake(
-                copiedQuad.getSprite(),
+        emitter.materialBake(
+                new net.minecraft.client.resources.model.sprite.Material.Baked(copiedQuad.materialInfo().sprite(), false),
                 MutableQuadView.BAKE_LOCK_UV
         );
 
-        emitter.colorIndex(
+        emitter.tintIndex(
                 encodeTintIndex(
-                        copiedQuad.getTintIndex(),
+                        copiedQuad.materialInfo().tintIndex(),
                         tintOffset
                 )
         );
@@ -91,41 +83,30 @@ public final class FabricQuadRetexturing {
     }
 
     private static List<BakedQuad> getAllGeometryQuads(
-            @NotNull BakedModel model,
+            @NotNull BlockStateModel model,
             @NotNull BlockState state,
             @NotNull RandomSource random
     ) {
 
-        List<BakedQuad> result = new java.util.ArrayList<>(model.getQuads(
-                state,
-                null,
-                random
-        ));
-
-        for (Direction direction : Direction.values()) {
-            result.addAll(
-                    model.getQuads(
-                            state,
-                            direction,
-                            random
-                    )
-            );
+        List<BakedQuad> result = new java.util.ArrayList<>();
+        for (var part : ModelParts.collect(model, random)) {
+            result.addAll(part.getQuads(null));
+            for (Direction side : Direction.values()) result.addAll(part.getQuads(side));
         }
-
         return result;
     }
 
     public static void emitBaseModel(
-            @NotNull BakedModel model,
+            @NotNull BlockStateModel model,
             @NotNull BlockState state,
             @NotNull Supplier<RandomSource> randomSupplier,
-            @NotNull RenderContext context
+            @NotNull QuadEmitter emitter
     ) {
         RandomSource random = randomSupplier.get();
 
-        QuadEmitter emitter = context.getEmitter();
 
-        RenderMaterial material =
+
+        ChunkSectionLayer material =
                 FabricRenderMaterials.getCutoutMaterial();
 
         List<BakedQuad> quads =
@@ -148,20 +129,19 @@ public final class FabricQuadRetexturing {
      * Emits a retextured material model through Fabric Renderer.
      */
     public static void retextureModel(
-            @NotNull BakedModel geometryModel,
+            @NotNull BlockStateModel geometryModel,
             @SuppressWarnings("unused") @NotNull BlockAndTintGetter blockView,
             @NotNull BlockState copycatState,
             @SuppressWarnings("unused") @NotNull BlockPos pos,
             @NotNull BlockState copiedState,
             @NotNull Supplier<RandomSource> randomSupplier,
-            @NotNull RenderContext context,
+            @NotNull QuadEmitter emitter,
             int tintOffset
     ) {
-        BakedModel copiedModel =
+        BlockStateModel copiedModel =
                 BlockModelProvider.getModel(copiedState);
 
-        QuadEmitter emitter =
-                context.getEmitter();
+
 
         RandomSource random =
                 randomSupplier.get();
@@ -180,7 +160,7 @@ public final class FabricQuadRetexturing {
         for (BakedQuad geometryQuad : geometryQuads) {
 
             Direction direction =
-                    geometryQuad.getDirection();
+                    geometryQuad.direction();
 
             List<BakedQuad> copiedQuads =
                     FabricModelQueries.findMatchingCopiedQuads(

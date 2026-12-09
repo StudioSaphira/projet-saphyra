@@ -1,7 +1,7 @@
 package net.saphyra.common.core.api.registry;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,7 +19,7 @@ public interface PlatformCreativeModeTabBuilder {
     PlatformCreativeModeTabBuilder withSearchBar();
 
     /** The supplied tab must appear before the tab being built. */
-    PlatformCreativeModeTabBuilder withTabsBefore(ResourceLocation before);
+    PlatformCreativeModeTabBuilder withTabsBefore(Identifier before);
 
     CreativeModeTab build();
 }

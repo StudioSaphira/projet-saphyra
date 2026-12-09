@@ -7,7 +7,7 @@ modId="saphyra"
 version="${version}"
 displayName="Saphyra"
 displayURL="https://saphira-studio.com"
-logoFile="logo.png"
+iconFile="logo.png"
 credits="Developed by Studio Saphira"
 authors="HeroFR"
 description="Saphyra is the core framework for Studio Saphira's Minecraft mods, providing shared utilities, common systems, and technical foundations to ensure consistency, compatibility, and seamless integration across projects."
@@ -15,22 +15,13 @@ description="Saphyra is the core framework for Studio Saphira's Minecraft mods, 
 [[dependencies.saphyra]]
     modId="neoforge"
     type="required"
-    versionRange="[21.1.263,)"
+    versionRange="[${neoforge_version},)"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.saphyra]]
     modId="minecraft"
     type="required"
-    versionRange="[1.21.1]"
+    versionRange="[${minecraft_version}]"
     ordering="AFTER"
     side="BOTH"
-
-[[mixins]]
-config="saphyra.neoforge.lighting.mixins.json"
-
-[[mixins]]
-config="saphyra.neoforge.sodium.mixins.json"
-
-[[mixins]]
-config="saphyra.neoforge.iris.mixins.json"

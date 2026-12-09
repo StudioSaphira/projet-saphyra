@@ -1,9 +1,7 @@
 package net.saphyra.fabric.visual.api.rendering;
 
-import net.fabricmc.fabric.api.renderer.v1.Renderer;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
-import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
 /** Reusable client rendering utility, independent of consuming mods. */
 public final class FabricRenderMaterials {
@@ -16,7 +14,7 @@ public final class FabricRenderMaterials {
      */
     public static Renderer getRenderer() {
         Renderer renderer =
-                RendererAccess.INSTANCE.getRenderer();
+                Renderer.get();
 
         if (renderer == null) {
             throw new IllegalStateException("Fabric Renderer is not available");
@@ -28,11 +26,7 @@ public final class FabricRenderMaterials {
     /**
      * Returns the standard Fabric render material.
      */
-    public static RenderMaterial getCutoutMaterial() {
-        return getRenderer()
-                .materialFinder()
-                .clear()
-                .blendMode(BlendMode.CUTOUT)
-                .find();
+    public static ChunkSectionLayer getCutoutMaterial() {
+        return ChunkSectionLayer.CUTOUT;
     }
 }

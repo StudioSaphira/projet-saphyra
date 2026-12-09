@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "saphyra_bundle",
+  "version": "${version}",
+  "name": "Saphyra Universal Distribution",
+  "environment": "*",
+  "license": "All rights reserved",
+  "jars": [{"file": "META-INF/jars/saphyra-fabric.jar"}],
+  "depends": {"saphyra": "=${version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}"},
+  "custom": {"modmenu": {"badges": ["library"]}}
+}

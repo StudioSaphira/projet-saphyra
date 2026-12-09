@@ -1,0 +1,16 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="saphyra_bundle"
+version="${version}"
+displayName="Saphyra Universal Distribution"
+description="Container for the loader-specific Saphyra runtime."
+
+[[dependencies.saphyra_bundle]]
+modId="saphyra"
+type="required"
+versionRange="[${version}]"
+ordering="AFTER"
+side="BOTH"

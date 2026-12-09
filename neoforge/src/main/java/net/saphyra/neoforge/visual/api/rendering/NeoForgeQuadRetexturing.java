@@ -2,14 +2,15 @@ package net.saphyra.neoforge.visual.api.rendering;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.model.geom.builders.UVPair;
+import net.saphyra.common.visual.api.rendering.ModelParts;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.saphyra.common.visual.api.rendering.BlockModelProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -50,117 +51,22 @@ public final class NeoForgeQuadRetexturing {
             @NotNull BakedQuad copiedQuad,
             int tintOffset
     ) {
-        TextureAtlasSprite targetSprite =
-                copiedQuad.getSprite();
-
-        int[] vertices =
-                sourceQuad.getVertices().clone();
-
-        final int vertexSize = 8;
-
-        float sourceSpriteMinU =
-                sourceSprite.getU0();
-
-        float sourceSpriteMaxU =
-                sourceSprite.getU1();
-
-        float sourceSpriteMinV =
-                sourceSprite.getV0();
-
-        float sourceSpriteMaxV =
-                sourceSprite.getV1();
-
-        float targetSpriteMinU =
-                targetSprite.getU0();
-
-        float targetSpriteMaxU =
-                targetSprite.getU1();
-
-        float targetSpriteMinV =
-                targetSprite.getV0();
-
-        float targetSpriteMaxV =
-                targetSprite.getV1();
-
-        float sourceSpriteUSize =
-                sourceSpriteMaxU - sourceSpriteMinU;
-
-        float sourceSpriteVSize =
-                sourceSpriteMaxV - sourceSpriteMinV;
-
-        float targetSpriteUSize =
-                targetSpriteMaxU - targetSpriteMinU;
-
-        float targetSpriteVSize =
-                targetSpriteMaxV - targetSpriteMinV;
-
-        if (sourceSpriteUSize == 0.0F
-                || sourceSpriteVSize == 0.0F
-                || targetSpriteUSize == 0.0F
-                || targetSpriteVSize == 0.0F) {
-
-            return sourceQuad;
+        var material = copiedQuad.materialInfo();
+        var target = material.sprite();
+        var info = new BakedQuad.MaterialInfo(target, material.layer(), material.itemRenderType(),
+                material.itemGlintRenderType(), material.itemGlintSpecialRenderType(),
+                encodeTintIndex(material.tintIndex(), tintOffset), material.shadeDirectionOverride(),
+                material.lightEmission(), material.ambientOcclusion());
+        long[] uv = new long[4];
+        for (int i = 0; i < uv.length; i++) {
+            long packed = sourceQuad.packedUV(i);
+            float u = (UVPair.unpackU(packed) - sourceSprite.getU0()) / (sourceSprite.getU1() - sourceSprite.getU0());
+            float v = (UVPair.unpackV(packed) - sourceSprite.getV0()) / (sourceSprite.getV1() - sourceSprite.getV0());
+            uv[i] = UVPair.pack(target.getU(u), target.getV(v));
         }
-
-        for (int vertex = 0; vertex < 4; vertex++) {
-
-            int offset =
-                    vertex * vertexSize;
-
-            float u =
-                    Float.intBitsToFloat(
-                            vertices[offset + 4]
-                    );
-
-            float v =
-                    Float.intBitsToFloat(
-                            vertices[offset + 5]
-                    );
-
-            float normalizedU =
-                    (u - sourceSpriteMinU)
-                            / sourceSpriteUSize;
-
-            float normalizedV =
-                    (v - sourceSpriteMinV)
-                            / sourceSpriteVSize;
-
-            float newU =
-                    targetSpriteMinU
-                            + normalizedU
-                            * targetSpriteUSize;
-
-            float newV =
-                    targetSpriteMinV
-                            + normalizedV
-                            * targetSpriteVSize;
-
-            vertices[offset + 4] =
-                    Float.floatToRawIntBits(newU);
-
-            vertices[offset + 5] =
-                    Float.floatToRawIntBits(newV);
-        }
-
-        int tintIndex =
-                copiedQuad.getTintIndex();
-
-        if (tintIndex >= 0) {
-            tintIndex =
-                    encodeTintIndex(
-                            tintIndex,
-                            tintOffset
-                    );
-        }
-
-        return new BakedQuad(
-                vertices,
-                tintIndex,
-                sourceQuad.getDirection(),
-                targetSprite,
-                sourceQuad.isShade(),
-                sourceQuad.hasAmbientOcclusion()
-        );
+        return new BakedQuad(sourceQuad.position0(), sourceQuad.position1(), sourceQuad.position2(),
+                sourceQuad.position3(), uv[0], uv[1], uv[2], uv[3], sourceQuad.direction(), info,
+                sourceQuad.bakedNormals(), sourceQuad.bakedColors());
     }
 
     /**
@@ -170,26 +76,21 @@ public final class NeoForgeQuadRetexturing {
      * copied block model.
      */
     public static @NotNull List<BakedQuad> retextureModel(
-            @NotNull BakedModel geometryModel,
+            @NotNull BlockStateModel geometryModel,
             @Nullable BlockState copycatState,
             @NotNull BlockState copiedState,
             @Nullable Direction side,
             @NotNull RandomSource random,
-            @Nullable RenderType renderType,
-            @NotNull ModelData modelData,
+            @Nullable ChunkSectionLayer renderType,
             int tintOffset
     ) {
-        BakedModel copiedModel =
+        BlockStateModel copiedModel =
                 BlockModelProvider.getModel(copiedState);
 
         List<BakedQuad> geometryQuads =
-                geometryModel.getQuads(
-                        copycatState,
-                        side,
-                        random,
-                        modelData,
-                        renderType
-                );
+                ModelParts.collect(geometryModel, random).stream()
+                        .flatMap(part -> part.getQuads(side).stream())
+                        .filter(quad -> renderType == null || quad.materialInfo().layer() == renderType).toList();
 
         if (geometryQuads.isEmpty()) {
             return List.of();
@@ -203,7 +104,7 @@ public final class NeoForgeQuadRetexturing {
             Direction direction =
                     side != null
                             ? side
-                            : geometryQuad.getDirection();
+                            : geometryQuad.direction();
 
             List<BakedQuad> copiedQuads =
                     NeoForgeModelQueries.findMatchingCopiedQuads(
@@ -225,7 +126,7 @@ public final class NeoForgeQuadRetexturing {
                 result.add(
                         remapQuad(
                                 geometryQuad,
-                                geometryQuad.getSprite(),
+                                geometryQuad.materialInfo().sprite(),
                                 copiedQuad,
                                 tintOffset
                         )

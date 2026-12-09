@@ -1,7 +1,7 @@
 package net.saphyra.neoforge.core.api.registry;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.saphyra.common.core.api.registry.PlatformCreativeModeTabBuilder;
@@ -43,7 +43,7 @@ public final class NeoForgeCreativeModeTabBuilder implements PlatformCreativeMod
     }
 
     @Override
-    public PlatformCreativeModeTabBuilder withTabsBefore(ResourceLocation before) {
+    public PlatformCreativeModeTabBuilder withTabsBefore(Identifier before) {
         builder.withTabsBefore(before);
         return this;
     }

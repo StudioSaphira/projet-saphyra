@@ -1,7 +1,7 @@
 package net.saphyra.fabric.core.api.registry.mixin;
 
-import net.fabricmc.fabric.impl.itemgroup.FabricItemGroupImpl;
-import net.fabricmc.fabric.mixin.itemgroup.ItemGroupAccessor;
+import net.fabricmc.fabric.impl.creativetab.FabricCreativeModeTabImpl;
+import net.fabricmc.fabric.mixin.creativetab.CreativeModeTabAccessor;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.saphyra.fabric.core.api.registry.FabricTabPosition;
@@ -33,7 +33,7 @@ public abstract class CreativeTabOrderMixin {
                         .map(
                                 tab ->
                                         new FabricTabPosition(
-                                                ((FabricItemGroupImpl) tab).fabric_getPage(),
+                                                ((FabricCreativeModeTabImpl) tab).fabric_getPage(),
                                                 tab.row(),
                                                 tab.column()))
                         .sorted(
@@ -44,9 +44,9 @@ public abstract class CreativeTabOrderMixin {
         for (int i = 0; i < tabs.size(); i++) {
             CreativeModeTab tab = tabs.get(i);
             FabricTabPosition position = positions.get(i);
-            ((FabricItemGroupImpl) tab).fabric_setPage(position.page());
-            ((ItemGroupAccessor) tab).setRow(position.row());
-            ((ItemGroupAccessor) tab).setColumn(position.column());
+            ((FabricCreativeModeTabImpl) tab).fabric_setPage(position.page());
+            ((CreativeModeTabAccessor) tab).setRow(position.row());
+            ((CreativeModeTabAccessor) tab).setColumn(position.column());
         }
     }
 }

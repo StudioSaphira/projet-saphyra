@@ -2,7 +2,7 @@ package net.saphyra.fabric.core.api.registry.mixin;
 
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,7 +22,7 @@ import java.util.Locale;
 /** Applies shared creative-tab behavior for every mod using Saphyra. */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeTabSearchMixin
-        extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
+        extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
     @Shadow private static CreativeModeTab selectedTab;
     @Shadow private EditBox searchBox;
     @Shadow private float scrollOffs;
@@ -55,7 +55,7 @@ public abstract class CreativeTabSearchMixin
             if (query.startsWith("#")) {
                 String tagQuery = query.substring(1);
                 matches =
-                        stack.getTags()
+                        stack.typeHolder().tags()
                                 .anyMatch(tag -> tag.location().toString().contains(tagQuery));
             } else {
                 matches =

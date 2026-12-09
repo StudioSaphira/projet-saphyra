@@ -1,6 +1,6 @@
 package net.saphyra.common.core.api.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 
@@ -10,5 +10,5 @@ public interface PlatformRegistryObject<T> extends Supplier<T> {
     @Override
     T get();
 
-    ResourceLocation getId();
+    Identifier getId();
 }

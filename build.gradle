@@ -6,7 +6,17 @@ plugins {
 group = 'net.saphyra'
 version = project.mod_version
 
+ext.modMetadata = [version: version.toString(), minecraft_version: minecraft_version,
+                   java_version: java_version, fabric_loader_version: fabric_loader_version,
+                   fabric_api_version: fabric_api_version, neoforge_version: neoforge_version]
+
 subprojects {
+    plugins.withId('java') {
+        // Keep the 1.21.1 RGB implementation in source control, outside all published artifacts.
+        sourceSets.main.java.exclude '**/visual/api/rendering/lighting/**'
+        sourceSets.main.resources.exclude 'assets/minecraft/shaders/**', 'assets/saphyra/shaders/**',
+                '*.lighting.mixins.json', '*.iris.mixins.json', '*.sodium.mixins.json', 'pack.mcmeta'
+    }
     group = rootProject.group
     version = rootProject.version
 
@@ -22,8 +32,8 @@ subprojects {
 tasks.register('prepareUniversalMetadata', Copy) {
     from('distribution')
     into(layout.buildDirectory.dir('universal-metadata'))
-    inputs.property('version', project.version.toString())
-    expand(version: project.version.toString())
+    inputs.properties(modMetadata)
+    expand(modMetadata)
 }
 
 tasks.register('buildJar', Jar) {
@@ -31,11 +41,11 @@ tasks.register('buildJar', Jar) {
     description = 'Builds one universal Saphyra JAR for Fabric and NeoForge.'
     archiveFileName = "${project.mod_id}-${project.mod_version}-${project.minecraft_version}.jar"
     destinationDirectory = layout.buildDirectory.dir('distributions')
-    dependsOn 'prepareUniversalMetadata', ':fabric:remapJar', ':neoforge:jar'
+    dependsOn 'prepareUniversalMetadata', ':fabric:jar', ':neoforge:jar'
 
     from(tasks.named('prepareUniversalMetadata'))
     into('META-INF/jars') {
-        from(project(':fabric').tasks.named('remapJar').flatMap { it.archiveFile }) {
+        from(project(':fabric').tasks.named('jar').flatMap { it.archiveFile }) {
             rename { 'saphyra-fabric.jar' }
         }
         from(project(':neoforge').tasks.named('jar').flatMap { it.archiveFile }) {

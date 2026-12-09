@@ -1,7 +1,7 @@
 package net.saphyra.neoforge.core.api.registry;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -32,7 +32,7 @@ public class NeoForgePlatformRegistry implements PlatformRegistry {
 
     public NeoForgePlatformRegistry(String namespace, IEventBus modEventBus) {
         this.namespace = java.util.Objects.requireNonNull(namespace, "namespace");
-        ResourceLocation.fromNamespaceAndPath(namespace, "validation");
+        Identifier.fromNamespaceAndPath(namespace, "validation");
         this.modEventBus = java.util.Objects.requireNonNull(modEventBus, "modEventBus");
         this.entityTypes = DeferredRegister.create(Registries.ENTITY_TYPE, namespace);
         this.menus = DeferredRegister.create(Registries.MENU, namespace);
@@ -77,7 +77,7 @@ public class NeoForgePlatformRegistry implements PlatformRegistry {
                         id,
                         () ->
                                 new net.minecraft.world.item.BlockItem(
-                                        block.get(), new Item.Properties()));
+                                        block.get(), new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, id))).useBlockDescriptionPrefix()));
 
         return new NeoForgePlatformRegistryObject<>(holder, holder::getId);
     }
@@ -105,7 +105,7 @@ public class NeoForgePlatformRegistry implements PlatformRegistry {
 
     @Override
     public PlatformRegistryObject<CreativeModeTab> registerCreativeModeTab(
-            String id, ResourceLocation before, Supplier<PlatformCreativeModeTabBuilder> builder) {
+            String id, Identifier before, Supplier<PlatformCreativeModeTabBuilder> builder) {
         var holder =
                 creativeModeTabs.register(
                         id,
@@ -171,6 +171,6 @@ public class NeoForgePlatformRegistry implements PlatformRegistry {
                             factory,
                     Supplier<Block[]> blocks) {
         return registerBlockEntity(
-                id, () -> BlockEntityType.Builder.of(factory::apply, blocks.get()).build(null));
+                id, () -> new BlockEntityType<T>(factory::apply, blocks.get()));
     }
 }

@@ -1,5 +1,5 @@
 plugins {
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 java {
@@ -23,6 +23,7 @@ neoForge {
         }
 
         configureEach {
+            gameDirectory = project.file("run/${rootProject.minecraft_version}/${name}")
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
         }
@@ -54,11 +55,11 @@ tasks.named('sourcesJar') {
     from(project(':common').sourceSets.main.allSource)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
-def publicationVersion = project.version.toString()
+def metadata = rootProject.ext.modMetadata
 tasks.named('processResources') {
-    inputs.property('version', publicationVersion)
+    inputs.properties(metadata)
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
-        expand(version: publicationVersion)
+        expand(metadata)
     }
 }
 
@@ -70,7 +71,7 @@ publishing {
             artifact(tasks.named('sourcesJar')) { classifier = 'sources' }
             pom {
                 name = 'Saphyra neoforge'
-                description = 'Studio Saphira shared platform for Minecraft 1.21.1'
+                description = "Studio Saphira shared platform for Minecraft ${rootProject.minecraft_version}"
             }
         }
     }

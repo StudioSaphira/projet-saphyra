@@ -1,8 +1,9 @@
 package net.saphyra.fabric.visual.api.rendering;
 
 import java.util.List;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.saphyra.common.visual.api.rendering.ModelParts;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,31 +17,19 @@ public final class FabricModelQueries {
     }
 
     public static @NotNull List<BakedQuad> getCopiedQuads(
-            @NotNull BakedModel copiedModel,
+            @NotNull BlockStateModel copiedModel,
             @NotNull BlockState copiedState,
             @Nullable Direction direction,
             @NotNull RandomSource random
     ) {
-        List<BakedQuad> quads =
-                copiedModel.getQuads(
-                        copiedState,
-                        direction,
-                        random
-                );
-
-        if (!quads.isEmpty()) {
-            return quads;
-        }
-
-        return copiedModel.getQuads(
-                copiedState,
-                null,
-                random
-        );
+        var parts = ModelParts.collect(copiedModel, random);
+        var quads = parts.stream().flatMap(part -> part.getQuads(direction).stream()).toList();
+        if (!quads.isEmpty() || direction == null) return quads;
+        return parts.stream().flatMap(part -> part.getQuads(null).stream()).toList();
     }
 
     public static @NotNull List<BakedQuad> findMatchingCopiedQuads(
-            @NotNull BakedModel copiedModel,
+            @NotNull BlockStateModel copiedModel,
             @NotNull BlockState copiedState,
             @Nullable Direction geometryDirection,
             @NotNull BakedQuad geometryQuad,
@@ -49,7 +38,7 @@ public final class FabricModelQueries {
         Direction direction =
                 geometryDirection != null
                         ? geometryDirection
-                        : geometryQuad.getDirection();
+                        : geometryQuad.direction();
 
         return getCopiedQuads(
                 copiedModel,

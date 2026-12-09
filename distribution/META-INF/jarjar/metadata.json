@@ -1,0 +1,8 @@
+{
+  "jars": [{
+    "identifier": {"group": "net.saphyra", "artifact": "saphyra-neoforge-${minecraft_version}"},
+    "version": {"range": "[${version}]", "artifactVersion": "${version}"},
+    "path": "META-INF/jars/saphyra-neoforge.jar",
+    "isObfuscated": false
+  }]
+}

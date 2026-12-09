@@ -2,8 +2,11 @@ package net.saphyra.neoforge.visual.api.rendering;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.resources.Identifier;
 import net.saphyra.common.visual.api.rendering.*;
 import net.saphyra.common.visual.api.rendering.RenderingPlatform;
 
@@ -20,7 +23,7 @@ public final class NeoForgeRenderingPlatform implements RenderingPlatform {
     }
 
     @Override
-    public BakedModel bakeModel(ModelBaker baker, ResourceLocation id, ModelState state,
+    public BlockStateModel bakeModel(ModelBaker baker, Identifier id, ModelState state,
                                 Function<Material, TextureAtlasSprite> sprites) {
         return NeoForgeModelBaking.bakeModel(baker, id, state, sprites);
     }

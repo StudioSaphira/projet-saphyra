@@ -24,6 +24,6 @@ public final class OutlineDrawing {
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, GeometryVertex vertex,
                                GeometryVector normal, float x, float y, float z) {
         buffer.addVertex(pose, x + vertex.x(), y + vertex.y(), z + vertex.z())
-                .setColor(0, 0, 0, 102).setNormal(pose, normal.x(), normal.y(), normal.z());
+                .setColor(0, 0, 0, 102).setNormal(pose, normal.x(), normal.y(), normal.z()).setLineWidth(2.0F);
     }
 }

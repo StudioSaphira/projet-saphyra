@@ -1,7 +1,7 @@
 package net.saphyra.common.visual.api.rendering;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.saphyra.common.visual.api.rendering.geometry.GeometryFace;
 import org.jetbrains.annotations.Nullable;

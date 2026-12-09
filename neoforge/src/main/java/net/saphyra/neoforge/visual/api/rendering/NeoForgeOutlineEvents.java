@@ -1,8 +1,8 @@
 package net.saphyra.neoforge.visual.api.rendering;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.saphyra.common.visual.api.rendering.geometry.OutlineGeometry;
 import net.saphyra.common.visual.api.rendering.OutlineDrawing;
@@ -17,17 +17,18 @@ public final class NeoForgeOutlineEvents {
         NeoForge.EVENT_BUS.addListener(NeoForgeOutlineEvents::render);
     }
 
-    private static void render(RenderHighlightEvent.Block event) {
-        var level = Minecraft.getInstance().level;
-        if (level == null) return;
-        var pos = event.getTarget().getBlockPos();
-        var faces = OutlineProviders.faces(level, pos, level.getBlockState(pos));
+    private static void render(ExtractBlockOutlineRenderStateEvent event) {
+        var pos = event.getBlockPos();
+        var faces = OutlineProviders.faces(event.getLevel(), pos, event.getBlockState());
         if (faces == null) return;
         var lines = OutlineGeometry.lines(faces);
         if (lines.isEmpty()) return;
-        var camera = event.getCamera().getPosition();
-        OutlineDrawing.draw(event.getPoseStack().last(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
-                lines, (float) (pos.getX() - camera.x), (float) (pos.getY() - camera.y), (float) (pos.getZ() - camera.z));
-        event.setCanceled(true);
+        event.addCustomRenderer((outline, collector, stack, level) -> {
+            var camera = level.cameraRenderState.pos;
+            collector.submitCustomGeometry(stack, RenderTypes.lines(), (pose, buffer) ->
+                    OutlineDrawing.draw(pose, buffer, lines, (float) (pos.getX() - camera.x),
+                            (float) (pos.getY() - camera.y), (float) (pos.getZ() - camera.z)));
+            return true;
+        });
     }
 }

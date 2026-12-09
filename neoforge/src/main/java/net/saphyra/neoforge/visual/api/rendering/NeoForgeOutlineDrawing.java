@@ -4,15 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.saphyra.common.visual.api.rendering.ModelParts;
 import net.saphyra.common.visual.api.rendering.geometry.GeometryFace;
 import net.saphyra.common.visual.api.rendering.geometry.GeometryVertex;
 import net.saphyra.common.visual.api.rendering.geometry.OutlineGeometry;
@@ -23,41 +23,41 @@ public final class NeoForgeOutlineDrawing {
     private NeoForgeOutlineDrawing() {}
 
     /** Draws all baked face edges, including unculled faces and degenerate triangle quads. */
-    public static void render(PoseStack stack, MultiBufferSource buffers, BlockPos pos,
-                              BlockState state, ModelData data) {
+    public static void render(PoseStack stack, SubmitNodeCollector collector, BlockPos pos,
+                              BlockState state) {
         Minecraft minecraft = Minecraft.getInstance();
-        var camera = minecraft.gameRenderer.getMainCamera().getPosition();
-        BakedModel model = minecraft.getBlockRenderer().getBlockModelShaper().getBlockModel(state);
-        var quads = collectQuads(model, state, data);
+        var camera = minecraft.gameRenderer.mainCamera().position();
+        BlockStateModel model = minecraft.getModelManager().getBlockStateModelSet().get(state);
+        var quads = collectQuads(model);
         GeometryFace[] faces = new GeometryFace[quads.size()];
         for (int i = 0; i < faces.length; i++) {
             BakedQuad quad = quads.get(i);
-            int[] packed = quad.getVertices();
+
             GeometryVertex[] vertices = new GeometryVertex[4];
             for (int j = 0; j < 4; j++) {
-                int offset = j * 8;
-                vertices[j] = new GeometryVertex(Float.intBitsToFloat(packed[offset]),
-                        Float.intBitsToFloat(packed[offset + 1]), Float.intBitsToFloat(packed[offset + 2]));
+                var vertex = quad.position(j);
+                vertices[j] = new GeometryVertex(vertex.x(), vertex.y(), vertex.z());
             }
-            faces[i] = new GeometryFace(quad.getDirection(), vertices);
+            faces[i] = new GeometryFace(quad.direction(), vertices);
         }
         var lines = OutlineGeometry.lines(faces);
         if (lines.isEmpty()) return;
-        var buffer = buffers.getBuffer(RenderType.lines());
         stack.pushPose();
         try {
             stack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            OutlineDrawing.draw(stack.last(), buffer, lines, 0, 0, 0);
+            collector.submitCustomGeometry(stack, RenderTypes.lines(), (pose, buffer) -> OutlineDrawing.draw(pose, buffer, lines, 0, 0, 0));
         } finally {
             stack.popPose();
         }
     }
 
-    private static List<BakedQuad> collectQuads(BakedModel model, BlockState state, ModelData data) {
+    private static List<BakedQuad> collectQuads(BlockStateModel model) {
         List<BakedQuad> result = new ArrayList<>();
         RandomSource random = RandomSource.create(42L);
-        for (Direction side : Direction.values()) result.addAll(model.getQuads(state, side, random, data, null));
-        result.addAll(model.getQuads(state, null, random, data, null));
+        for (var part : ModelParts.collect(model, random)) {
+            for (Direction side : Direction.values()) result.addAll(part.getQuads(side));
+            result.addAll(part.getQuads(null));
+        }
         return result;
     }
 }

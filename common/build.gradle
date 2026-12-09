@@ -11,7 +11,7 @@ import java.nio.file.Path
 
 plugins {
     id 'java-library'
-    id 'fabric-loom' version '1.17.19'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 java {
@@ -33,7 +33,6 @@ repositories {
 dependencies {
     minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
 
-    mappings loom.officialMojangMappings()
 }
 
 // Keep the Minecraft compile dependency free of loader-specific side annotations.
@@ -95,7 +94,7 @@ publishing {
             artifact(tasks.named('sourcesJar')) { classifier = 'sources' }
             pom {
                 name = 'Saphyra common'
-                description = 'Studio Saphira shared platform for Minecraft 1.21.1'
+                description = "Studio Saphira shared platform for Minecraft ${rootProject.minecraft_version}"
             }
         }
     }

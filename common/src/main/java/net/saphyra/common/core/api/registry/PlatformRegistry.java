@@ -1,6 +1,6 @@
 package net.saphyra.common.core.api.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +35,22 @@ public interface PlatformRegistry {
 
     <T extends Item> PlatformRegistryObject<T> registerItem(String id, Supplier<T> supplier);
 
+    /** Supplies the resource key before the block constructor reads its properties. */
+    default <T extends Block> PlatformRegistryObject<T> registerBlock(String id,
+            java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, T> factory) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                Identifier.fromNamespaceAndPath(namespace(), id));
+        return registerBlock(id, () -> factory.apply(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().setId(key)));
+    }
+
+    /** Supplies the resource key before the item constructor reads its properties. */
+    default <T extends Item> PlatformRegistryObject<T> registerItem(String id,
+            java.util.function.Function<Item.Properties, T> factory) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM,
+                Identifier.fromNamespaceAndPath(namespace(), id));
+        return registerItem(id, () -> factory.apply(new Item.Properties().setId(key)));
+    }
+
     PlatformRegistryObject<Item> registerBlockItem(
             String id, PlatformRegistryObject<? extends Block> block);
 
@@ -47,7 +63,7 @@ public interface PlatformRegistry {
             String id, Supplier<PlatformCreativeModeTabBuilder> builder);
 
     PlatformRegistryObject<CreativeModeTab> registerCreativeModeTab(
-            String id, ResourceLocation before, Supplier<PlatformCreativeModeTabBuilder> builder);
+            String id, Identifier before, Supplier<PlatformCreativeModeTabBuilder> builder);
 
     <T extends net.minecraft.world.inventory.AbstractContainerMenu>
             PlatformRegistryObject<net.minecraft.world.inventory.MenuType<T>> registerMenu(

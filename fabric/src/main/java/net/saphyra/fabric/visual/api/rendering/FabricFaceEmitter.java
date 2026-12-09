@@ -1,9 +1,9 @@
 package net.saphyra.fabric.visual.api.rendering;
 
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
-import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.saphyra.common.visual.api.rendering.geometry.GeometryFace;
@@ -19,26 +19,26 @@ public final class FabricFaceEmitter {
 
     /** Copies material appearance, then replaces geometry and normalized UVs. */
     public static void retexture(QuadEmitter emitter, GeometryFace face, GeometryUV[] uv,
-                                 BakedQuad source, TextureAtlasSprite sprite, int tintIndex, RenderMaterial material,
+                                 BakedQuad source, TextureAtlasSprite sprite, int tintIndex, ChunkSectionLayer material,
                                  @Nullable Direction cullFace) {
-        emitter.fromVanilla(source, material, cullFace);
+        emitter.fromBakedQuad(source).chunkLayer(material).cullFace(cullFace);
         geometry(emitter, face, uv);
-        emitter.spriteBake(sprite, MutableQuadView.BAKE_NORMALIZED);
+        emitter.materialBake(new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), MutableQuadView.BAKE_NORMALIZED);
         emitter.nominalFace(cullFace);
-        emitter.colorIndex(tintIndex);
+        emitter.tintIndex(tintIndex);
         emitter.emit();
     }
 
     /** Emits a face without a source quad, retaining the default mesh's unculled behavior. */
     public static void empty(QuadEmitter emitter, GeometryFace face, GeometryUV[] uv,
-                             TextureAtlasSprite sprite, int tintIndex, RenderMaterial material,
+                             TextureAtlasSprite sprite, int tintIndex, ChunkSectionLayer material,
                              @Nullable Direction nominalFace) {
         geometry(emitter, face, uv);
         emitter.color(-1, -1, -1, -1);
-        emitter.spriteBake(sprite, MutableQuadView.BAKE_NORMALIZED);
-        emitter.material(material);
+        emitter.materialBake(new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), MutableQuadView.BAKE_NORMALIZED);
+        emitter.chunkLayer(material);
         emitter.nominalFace(nominalFace);
-        emitter.colorIndex(tintIndex);
+        emitter.tintIndex(tintIndex);
         emitter.emit();
     }
 

@@ -1,8 +1,7 @@
 package net.saphyra.common.visual.api.rendering;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -22,18 +21,14 @@ public final class BlockModelProvider {
     private BlockModelProvider() {}
 
     /**
-     * Returns the vanilla BakedModel corresponding to the supplied BlockState.
+     * Returns the vanilla BlockStateModel corresponding to the supplied BlockState.
      *
      * <p>If the supplied BlockState is {@code null} or represents air,
      * the vanilla AIR model is returned.</p>
      */
-    public static @NotNull BakedModel getModel(@Nullable BlockState state) {
+    public static @NotNull BlockStateModel getModel(@Nullable BlockState state) {
 
-        BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-
-                if (state == null || state.isAir()) return dispatcher.getBlockModel(Blocks.AIR.defaultBlockState());
-
-                return dispatcher.getBlockModel(state);
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+                .get(state == null || state.isAir() ? Blocks.AIR.defaultBlockState() : state);
     }
-
 }

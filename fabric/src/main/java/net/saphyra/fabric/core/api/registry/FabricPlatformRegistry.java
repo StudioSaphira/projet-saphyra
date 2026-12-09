@@ -2,7 +2,7 @@ package net.saphyra.fabric.core.api.registry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
@@ -25,7 +25,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     /** Creates registrations belonging to the supplied mod, not to Saphyra. */
     public FabricPlatformRegistry(String namespace) {
         this.namespace = java.util.Objects.requireNonNull(namespace, "namespace");
-        ResourceLocation.fromNamespaceAndPath(namespace, "validation");
+        Identifier.fromNamespaceAndPath(namespace, "validation");
     }
 
     @Override
@@ -33,8 +33,8 @@ public class FabricPlatformRegistry implements PlatformRegistry {
         return namespace;
     }
 
-    protected ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+    protected Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
     // ------------------------------------------------------------------------
@@ -44,7 +44,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public <T extends Block> PlatformRegistryObject<T> registerBlock(
             String id, Supplier<T> supplier) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
 
         T block = Registry.register(BuiltInRegistries.BLOCK, location, supplier.get());
 
@@ -58,7 +58,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public <T extends Item> PlatformRegistryObject<T> registerItem(
             String id, Supplier<T> supplier) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
 
         T item = Registry.register(BuiltInRegistries.ITEM, location, supplier.get());
 
@@ -68,13 +68,13 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public PlatformRegistryObject<Item> registerBlockItem(
             String id, PlatformRegistryObject<? extends Block> block) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
 
         Item item =
                 Registry.register(
                         BuiltInRegistries.ITEM,
                         location,
-                        new BlockItem(block.get(), new Item.Properties()));
+                        new BlockItem(block.get(), new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, location)).useBlockDescriptionPrefix()));
 
         return new FabricPlatformRegistryObject<>(item, location);
     }
@@ -86,7 +86,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public <T extends BlockEntityType<?>> PlatformRegistryObject<T> registerBlockEntity(
             String id, Supplier<T> supplier) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
 
         T blockEntityType =
                 Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, location, supplier.get());
@@ -106,7 +106,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public PlatformRegistryObject<CreativeModeTab> registerCreativeModeTab(
             String id, Supplier<PlatformCreativeModeTabBuilder> builder) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
 
         CreativeModeTab tab =
                 Registry.register(
@@ -119,8 +119,8 @@ public class FabricPlatformRegistry implements PlatformRegistry {
 
     @Override
     public PlatformRegistryObject<CreativeModeTab> registerCreativeModeTab(
-            String id, ResourceLocation before, Supplier<PlatformCreativeModeTabBuilder> builder) {
-        ResourceLocation location = id(id);
+            String id, Identifier before, Supplier<PlatformCreativeModeTabBuilder> builder) {
+        Identifier location = id(id);
 
         CreativeModeTab tab =
                 Registry.register(
@@ -148,7 +148,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public <T extends Entity> PlatformRegistryObject<EntityType<T>> registerEntityType(
             String id, Supplier<EntityType<T>> supplier) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
         EntityType<T> type =
                 Registry.register(BuiltInRegistries.ENTITY_TYPE, location, supplier.get());
         return new FabricPlatformRegistryObject<>(type, location);
@@ -161,7 +161,7 @@ public class FabricPlatformRegistry implements PlatformRegistry {
                     java.util.function.BiFunction<
                                     Integer, net.minecraft.world.entity.player.Inventory, T>
                             factory) {
-        ResourceLocation location = id(id);
+        Identifier location = id(id);
         var type =
                 Registry.register(
                         BuiltInRegistries.MENU,
@@ -183,6 +183,6 @@ public class FabricPlatformRegistry implements PlatformRegistry {
                             factory,
                     Supplier<Block[]> blocks) {
         return registerBlockEntity(
-                id, () -> BlockEntityType.Builder.of(factory::apply, blocks.get()).build(null));
+                id, () -> net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(factory::apply, blocks.get()).build());
     }
 }

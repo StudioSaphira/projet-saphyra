@@ -1,6 +1,6 @@
 package net.saphyra.neoforge.core.api.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.saphyra.common.core.api.registry.PlatformRegistryObject;
 
 import java.util.function.Supplier;
@@ -9,10 +9,10 @@ import java.util.function.Supplier;
 public final class NeoForgePlatformRegistryObject<T> implements PlatformRegistryObject<T> {
 
     private final Supplier<? extends T> supplier;
-    private final Supplier<ResourceLocation> idSupplier;
+    private final Supplier<Identifier> idSupplier;
 
     public NeoForgePlatformRegistryObject(
-            Supplier<? extends T> supplier, Supplier<ResourceLocation> idSupplier) {
+            Supplier<? extends T> supplier, Supplier<Identifier> idSupplier) {
         this.supplier = supplier;
         this.idSupplier = idSupplier;
     }
@@ -23,7 +23,7 @@ public final class NeoForgePlatformRegistryObject<T> implements PlatformRegistry
     }
 
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return idSupplier.get();
     }
 }

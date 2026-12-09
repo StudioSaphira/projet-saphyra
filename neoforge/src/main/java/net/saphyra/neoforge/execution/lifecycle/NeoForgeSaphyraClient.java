@@ -12,6 +12,5 @@ public final class NeoForgeSaphyraClient {
                 net.saphyra.common.visual.api.rendering.RenderingPlatform.class,
                 new net.saphyra.neoforge.visual.api.rendering.NeoForgeRenderingPlatform());
         net.saphyra.neoforge.visual.api.rendering.NeoForgeOutlineEvents.register();
-        net.saphyra.neoforge.visual.api.rendering.lighting.client.NeoForgeLighting.initialize();
     }
 }

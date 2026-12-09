@@ -1,13 +1,13 @@
 package net.saphyra.neoforge.visual.api.rendering;
 
 import java.util.List;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.saphyra.common.visual.api.rendering.ModelParts;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,32 +24,16 @@ public final class NeoForgeModelQueries {
      * general quads are requested instead.</p>
      */
     public static @NotNull List<BakedQuad> getCopiedQuads(
-            @NotNull BakedModel copiedModel,
+            @NotNull BlockStateModel copiedModel,
             @NotNull BlockState copiedState,
             @Nullable Direction direction,
             @NotNull RandomSource random,
-            @Nullable RenderType renderType
+            @Nullable ChunkSectionLayer renderType
     ) {
-        List<BakedQuad> quads =
-                copiedModel.getQuads(
-                        copiedState,
-                        direction,
-                        random,
-                        ModelData.EMPTY,
-                        renderType
-                );
-
-        if (!quads.isEmpty()) {
-            return quads;
-        }
-
-        return copiedModel.getQuads(
-                copiedState,
-                null,
-                random,
-                ModelData.EMPTY,
-                renderType
-        );
+        var parts = ModelParts.collect(copiedModel, random);
+        var quads = parts.stream().flatMap(part -> part.getQuads(direction).stream()).filter(quad -> renderType == null || quad.materialInfo().layer() == renderType).toList();
+        if (!quads.isEmpty() || direction == null) return quads;
+        return parts.stream().flatMap(part -> part.getQuads(null).stream()).filter(quad -> renderType == null || quad.materialInfo().layer() == renderType).toList();
     }
 
     /**
@@ -57,17 +41,17 @@ public final class NeoForgeModelQueries {
      * the direction of a custom geometry quad.
      */
     public static @NotNull List<BakedQuad> findMatchingCopiedQuads(
-            @NotNull BakedModel copiedModel,
+            @NotNull BlockStateModel copiedModel,
             @NotNull BlockState copiedState,
             @Nullable Direction geometryDirection,
             @NotNull BakedQuad geometryQuad,
             @NotNull RandomSource random,
-            @Nullable RenderType renderType
+            @Nullable ChunkSectionLayer renderType
     ) {
         Direction direction =
                 geometryDirection != null
                         ? geometryDirection
-                        : geometryQuad.getDirection();
+                        : geometryQuad.direction();
 
         return getCopiedQuads(
                 copiedModel,

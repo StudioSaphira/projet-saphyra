@@ -34,4 +34,11 @@ Thumbs.db
 
 # Others
 docs/
-distribution/
+/distribution/*
+!/distribution/fabric.mod.json
+!/distribution/META-INF/
+/distribution/META-INF/*
+!/distribution/META-INF/neoforge.mods.toml
+!/distribution/META-INF/jarjar/
+/distribution/META-INF/jarjar/*
+!/distribution/META-INF/jarjar/metadata.json

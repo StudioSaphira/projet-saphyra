@@ -1,8 +1,8 @@
 package net.saphyra.fabric.core.api.registry;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.saphyra.common.core.api.registry.PlatformCreativeModeTabBuilder;
@@ -14,10 +14,10 @@ public final class FabricCreativeModeTabBuilder implements PlatformCreativeModeT
 
     private final CreativeModeTab.Builder builder;
     private boolean searchBar;
-    private ResourceLocation predecessor;
+    private Identifier predecessor;
 
     public FabricCreativeModeTabBuilder() {
-        this.builder = FabricItemGroup.builder();
+        this.builder = FabricCreativeModeTab.builder();
     }
 
     @Override
@@ -43,13 +43,13 @@ public final class FabricCreativeModeTabBuilder implements PlatformCreativeModeT
     public PlatformCreativeModeTabBuilder withSearchBar() {
         searchBar = true;
         builder.backgroundTexture(
-                ResourceLocation.withDefaultNamespace(
+                Identifier.withDefaultNamespace(
                         "textures/gui/container/creative_inventory/tab_item_search.png"));
         return this;
     }
 
     @Override
-    public PlatformCreativeModeTabBuilder withTabsBefore(ResourceLocation before) {
+    public PlatformCreativeModeTabBuilder withTabsBefore(Identifier before) {
         predecessor = before;
         return this;
     }
