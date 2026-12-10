@@ -1,18 +1,25 @@
 # Saphyra
 
-A Minecraft Mod made by Studio Saphira™.
+Saphyra is Studio Saphira's cross-loader framework for Minecraft Java Edition. Mods use one Common API for registries, server lifecycle, data, communication, and diagnostics. Fabric and NeoForge supply the loader-specific behavior.
 
-------------------------------------------------------------------
+## Install
 
-## Features
+Use **Minecraft 26.4 and Java 25**. Install Fabric Loader with Fabric API, or install NeoForge. Place the universal Saphyra JAR in the instance's `mods` directory. The current compatible loader versions are declared in [gradle.properties](gradle.properties).
 
-- Core content for any mod created by the Studio Saphira.
+## Build and develop
 
-## Installation
+From the repository root on Windows:
 
-1. Install NeoForge
-2. Put the mod in the mods folder.
+```powershell
+.\gradlew.bat :common:build :fabric:build :neoforge:build buildAll
+```
 
-------------------------------------------------------------------
+The universal JAR is written to `build/distributions/`. It contains separate Fabric and NeoForge runtimes. The build runs `verifyUniversalJar` to check the embedded runtimes, required metadata and excluded lighting resources. Use the wrapper's `publishToMavenLocal` task for local consumer development. The Common artifact is a compile-time dependency. Install the universal JAR in the game instance.
 
-© 2026 STUDIO SAPHIRA - [ALL RIGHTS RESERVED](https://github.com/StudioSaphira/projet-genesis/blob/main/LICENSE.md#all-right-reserved)
+- [Platform services, registry ownership, and Maven dependencies](docs/platforms.md)
+- [Phase 3 API guide and architecture](documentation/README.md)
+- [Development conventions](AGENTS.md)
+
+The legacy lighting sources are retained for future migration and excluded from the Java 25 distribution.
+
+© 2026 Studio Saphira. [License](LICENSE.md).

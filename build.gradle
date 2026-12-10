@@ -12,6 +12,12 @@ ext.modMetadata = [version: version.toString(), minecraft_version: minecraft_ver
 
 subprojects {
     plugins.withId('java') {
+        dependencies {
+            testImplementation platform('org.junit:junit-bom:5.14.4')
+            testImplementation 'org.junit.jupiter:junit-jupiter'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        }
+        tasks.withType(Test).configureEach { useJUnitPlatform() }
         // Keep the 1.21.1 RGB implementation in source control, outside all published artifacts.
         sourceSets.main.java.exclude '**/visual/api/rendering/lighting/**'
         sourceSets.main.resources.exclude 'assets/minecraft/shaders/**', 'assets/saphyra/shaders/**',
@@ -61,10 +67,51 @@ tasks.register('buildJar', Jar) {
     }
 }
 
+// Keep the distribution check independent of the loader development classpaths.
+tasks.register('verifyUniversalJar') {
+    group = 'verification'
+    description = 'Checks the nested loader archives and the isolation of excluded lighting code.'
+    def archive = tasks.named('buildJar', Jar).flatMap { it.archiveFile }
+    inputs.file(archive)
+    doLast {
+        new java.util.zip.ZipFile(archive.get().asFile).withCloseable { bundle ->
+            ['fabric', 'neoforge'].each { loader ->
+                def nested = bundle.getEntry("META-INF/jars/saphyra-${loader}.jar")
+                if (nested == null) throw new GradleException("Missing ${loader} runtime")
+                def required = [
+                        'net/saphyra/common/core/api/platform/PlatformServices.class',
+                        'net/saphyra/common/core/api/registry/PlatformRegistry.class',
+                        loader == 'fabric' ? 'fabric.mod.json' : 'META-INF/neoforge.mods.toml'
+                ] as Set
+                if (loader == 'fabric') {
+                    required.add('META-INF/services/net.saphyra.common.core.api.platform.PlatformBootstrap')
+                }
+                def other = loader == 'fabric' ? 'neoforge' : 'fabric'
+                new java.util.zip.ZipInputStream(bundle.getInputStream(nested)).withCloseable { jar ->
+                    def entry
+                    while ((entry = jar.nextEntry) != null) {
+                        String path = entry.name
+                        required.remove(path)
+                        if (path.startsWith("net/saphyra/${other}/") || path.contains('/rendering/lighting/')
+                                || path.startsWith('assets/saphyra/shaders/') || path.startsWith('assets/minecraft/shaders/')
+                                || path.endsWith('.lighting.mixins.json') || path.endsWith('.iris.mixins.json')
+                                || path.endsWith('.sodium.mixins.json')) {
+                            throw new GradleException("Unexpected entry in ${loader} runtime: ${path}")
+                        }
+                    }
+                }
+                if (!required.isEmpty()) throw new GradleException("Missing from ${loader} runtime: ${required}")
+            }
+        }
+    }
+}
+
+tasks.named('check') { dependsOn 'verifyUniversalJar' }
+
 tasks.register('buildAll') {
     group = 'build'
     description = 'Builds the universal distribution JAR.'
-    dependsOn 'buildJar'
+    dependsOn 'verifyUniversalJar'
 }
 
 // A local file repository requires no hosting or credentials.

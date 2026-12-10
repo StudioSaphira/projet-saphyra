@@ -1,2 +1,2 @@
-/** Reserved namespace for visual.api.gui in Saphyra. */
+/** Client GUI components for mod-owned interfaces. */
 package net.saphyra.common.visual.api.gui;

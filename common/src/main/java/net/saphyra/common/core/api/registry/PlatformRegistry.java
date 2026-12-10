@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  */
 public interface PlatformRegistry {
 
-    /** Opens the active loader's registry for a mod after Saphyra initialization. */
+    /** Opens the active loader's registry for a mod during its initialization. */
     static PlatformRegistry forMod(String modId) {
         return PlatformServices.extension(PlatformRegistryFactory.class).create(modId);
     }

@@ -1,6 +1,10 @@
 package net.saphyra.neoforge.execution.lifecycle;
 
+import net.saphyra.common.communication.api.networking.PlayNetworking;
+import net.saphyra.neoforge.communication.api.networking.NeoForgePlayNetworking;
+
 import net.neoforged.bus.api.IEventBus;
+import net.saphyra.common.communication.api.integration.ModIntegration;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.saphyra.common.core.api.platform.PlatformServices;
@@ -14,6 +18,11 @@ public final class NeoForgeSaphyra {
 
     public NeoForgeSaphyra(IEventBus modEventBus) {
         PlatformServices.initialize(new NeoForgePlatformServices());
+        PlatformServices.registerExtension(PlayNetworking.class, new NeoForgePlayNetworking(modEventBus));
+        NeoForgeLifecycleBridge.register();
+        PlatformServices.registerExtension(ModIntegration.class, mod -> ModList.get()
+                .getModContainerById(mod.value())
+                .map(container -> container.getModInfo().getVersion().toString()));
         PlatformServices.registerExtension(PlatformRegistryFactory.class, modId -> {
             var owner = ModList.get().getModContainerById(modId)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown registry owner: " + modId));

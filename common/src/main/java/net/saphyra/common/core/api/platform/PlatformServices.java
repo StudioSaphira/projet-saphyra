@@ -5,6 +5,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
 
 /**
  * Access to the shared backend installed by Saphyra's active loader.
@@ -28,9 +29,20 @@ public final class PlatformServices {
         instance = implementation;
     }
 
-    /** Returns the backend after Saphyra initialization. */
+    /** Resolves a loader that supports initialization on demand, once and under the extension lock. */
+    private static synchronized PlatformServicesImpl loadBackend() {
+        if (instance == null) {
+            ServiceLoader.load(PlatformBootstrap.class, PlatformBootstrap.class.getClassLoader())
+                    .findFirst()
+                    .ifPresent(provider -> initialize(provider.install()));
+        }
+        return instance;
+    }
+
+    /** Returns the active backend, initializing it on demand when supported by the loader. */
     public static PlatformServicesImpl get() {
         PlatformServicesImpl services = instance;
+        if (services == null) services = loadBackend();
         if (services == null) {
             throw new IllegalStateException(
                     "Saphyra has not initialized its platform services yet");
@@ -59,6 +71,10 @@ public final class PlatformServices {
     /** Looks up a mod extension; call only after that mod's loader initialization. */
     public static synchronized <T> T extension(Class<T> contract) {
         Object implementation = EXTENSIONS.get(Objects.requireNonNull(contract, "contract"));
+        if (implementation == null && instance == null) {
+            loadBackend();
+            implementation = EXTENSIONS.get(contract);
+        }
         if (implementation == null) {
             throw new IllegalStateException("Missing platform extension: " + contract.getName());
         }

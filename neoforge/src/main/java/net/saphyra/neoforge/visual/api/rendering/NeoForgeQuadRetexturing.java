@@ -21,8 +21,6 @@ public final class NeoForgeQuadRetexturing {
     private NeoForgeQuadRetexturing() {}
 
     /**
-     * <h1>TINT</h1>
-     * ================================================================
      * Encodes the tint index of a material slot.
      */
     public static int encodeTintIndex(
@@ -37,8 +35,6 @@ public final class NeoForgeQuadRetexturing {
     }
 
     /**
-     * <h1>QUAD REMAPPING</h1>
-     * ================================================================
      * Remaps the UV coordinates of a material quad from its original
      * sprite to the sprite of the copied block.
      *
@@ -70,8 +66,6 @@ public final class NeoForgeQuadRetexturing {
     }
 
     /**
-     * <h1>RETEXTURING</h1>
-     * ================================================================
      * Retextures a material geometry model using the corresponding
      * copied block model.
      */

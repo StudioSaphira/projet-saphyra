@@ -1,3 +1,9 @@
+# Unreleased — Phase 3
+
+- Added namespaced utilities, logging, lifecycle notifications, events, typed data, optional service discovery and integration queries.
+- Added play networking, client GUI foundations, diagnostic probes and versioned diagnostic reports for Minecraft 26.4.
+- See [the API guide](documentation/README.md) for initialization, threading and usage examples.
+
 # Beta-Release 4 - 0.4 - 
 
 ## Additions

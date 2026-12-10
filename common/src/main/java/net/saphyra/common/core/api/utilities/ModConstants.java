@@ -9,10 +9,6 @@ public final class ModConstants {
     /** Mod identifier. */
     public static final String MOD_ID = "saphyra";
 
-    /** Mod logger. */
-    @SuppressWarnings("unused")
-    public static final Logger LOGGER = LogManager.getLogger();
-
     /** Prevent instantiation. */
     private ModConstants() {}
 }
