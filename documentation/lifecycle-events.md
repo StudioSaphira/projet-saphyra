@@ -77,6 +77,7 @@ The subscriptions close before the map is cleared. Store mutable game state on i
 | --- | --- | --- |
 | `STARTING` | `MinecraftServer` | Initialize server-scoped bookkeeping before assuming that worlds are available. |
 | `LEVEL_LOAD` | `ServerLevel` | Attach per-level resources using the supplied level instance. |
+| `END_TICK` | `MinecraftServer` | End of one logical server tick. [Task scheduling](tasks.md) runs here. |
 | `STARTED` | `MinecraftServer` | Use the initial loaded worlds and start services that require them. |
 | `PLAYER_JOIN` | `ServerPlayer` | Send an initial server-authoritative snapshot on the server thread. This fires once per play connection, including integrated singleplayer. Use `PlayNetworking.sendToPlayer` and handle an unavailable optional channel. |
 | `STOPPING` | `MinecraftServer` | Stop accepting new service requests and release resources requiring live worlds. |
@@ -99,4 +100,4 @@ public final class MissionTracking {
 
 Call `install()` once from the mod initializer. The same listener ID can subscribe to different events. This example keeps mod-lifetime subscriptions and discards per-server state after each session. For shorter-lived services, retain the handles and close them explicitly during teardown.
 
-Callbacks run inline at the loader's lifecycle hook. Keep work short and access worlds on their owning thread. Treat the passed server or level as the scope of the operation. In particular, an integrated client can start a second server in the same JVM. Subscribing late only observes future transitions. A failed startup or abrupt process termination can skip lifecycle notifications, so use Minecraft's save facilities for durable data. Loader-specific events concerning client worlds, individual game ticks and scheduling are outside this contract.
+Callbacks run inline at the loader's lifecycle hook. Keep work short and access worlds on their owning thread. Treat the passed server or level as the scope of the operation. In particular, an integrated client can start a second server in the same JVM. Subscribing late only observes future transitions. A failed startup or abrupt process termination can skip lifecycle notifications, so use Minecraft's save facilities for durable data. Client world events are separate from logical server ticks.

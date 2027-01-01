@@ -1,6 +1,6 @@
 # Platform and Registry APIs
 
-Saphyra 0.4 targets Java 25 and Minecraft 26.4. Common contains loader-neutral contracts. The Fabric and NeoForge entrypoints install implementations. Place rendering and screen registration in the consumer's **client** entrypoint; keep common initialization safe on a dedicated server.
+Saphyra 0.4 targets Java 25 and Minecraft 26.4.1. Common contains loader-neutral contracts. The Fabric and NeoForge entrypoints install implementations. Place rendering and screen registration in the consumer's **client** entrypoint; keep common initialization safe on a dedicated server.
 
 ## Content registration
 
@@ -30,13 +30,13 @@ One implementation can be registered per interface. Look up consumer extensions 
 
 ## Gradle and local publishing
 
-Use Maven coordinates matching the consumer's **Minecraft version**. In the 26.4 build these are:
+Use Maven coordinates matching the consumer's **Minecraft version**. In the 26.4.1 build these are:
 
 | Module | Artifact |
 | --- | --- |
-| Common | `net.saphyra:saphyra-common-26.4:0.4` |
-| Fabric | `net.saphyra:saphyra-fabric-26.4:0.4` |
-| NeoForge | `net.saphyra:saphyra-neoforge-26.4:0.4` |
+| Common | `net.saphyra:saphyra-common-26.4.1:0.4` |
+| Fabric | `net.saphyra:saphyra-fabric-26.4.1:0.4` |
+| NeoForge | `net.saphyra:saphyra-neoforge-26.4.1:0.4` |
 
 Use the Common artifact on the consumer's compile classpath. Use the corresponding loader artifact for development and declare the Saphyra dependency in both loaders' mod metadata. Do not copy Saphyra classes into a consumer JAR. A game instance installs the universal JAR. Each loader-specific JAR includes Common.
 
@@ -44,4 +44,4 @@ Use the Common artifact on the consumer's compile classpath. Use the correspondi
 .\gradlew.bat publishToMavenLocal
 ```
 
-This populates the user's Maven repository. Configure the consumer to resolve the `net.saphyra` group there. Alternatively run `publish` to populate the development repository under `build/repo`, then point the consumer's Maven repository URL there. When republishing the same version locally, inspect the consumer's resolved artifact and use Gradle's `--refresh-dependencies` if necessary. Older 1.21.1 consumers require artifacts built for 1.21.1; the 26.4 coordinates use the current game API.
+This populates the user's Maven repository. Configure the consumer to resolve the `net.saphyra` group there. Alternatively run `publish` to populate the development repository under `build/repo`, then point the consumer's Maven repository URL there. When republishing the same version locally, inspect the consumer's resolved artifact and use Gradle's `--refresh-dependencies` if necessary. Older 1.21.1 consumers require artifacts built for 1.21.1; the 26.4.1 coordinates use the current game API.

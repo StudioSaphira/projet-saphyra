@@ -42,3 +42,4 @@ docs/
 !/distribution/META-INF/jarjar/
 /distribution/META-INF/jarjar/*
 !/distribution/META-INF/jarjar/metadata.json
+AGENTS.md

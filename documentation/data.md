@@ -1,6 +1,6 @@
 # Serialization, configuration and saved data
 
-Saphyra uses Mojang's `Codec<T>` as the schema for immutable values. The same schema can run over JSON settings, registry-aware NBT saved data and optional play-stage configuration snapshots. The file, dimension and network facilities have separate owners and lifetimes. All three are usable on Fabric and NeoForge with Minecraft 26.4 and Java 25.
+Saphyra uses Mojang's `Codec<T>` as the schema for immutable values. The same schema can run over JSON settings, registry-aware NBT saved data and optional play-stage configuration snapshots. The file, dimension and network facilities have separate owners and lifetimes. All three are usable on Fabric and NeoForge with Minecraft 26.4.1 and Java 25.
 
 ## Declare a schema
 

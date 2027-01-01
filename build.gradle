@@ -81,6 +81,17 @@ tasks.register('verifyUniversalJar') {
                 def required = [
                         'net/saphyra/common/core/api/platform/PlatformServices.class',
                         'net/saphyra/common/core/api/registry/PlatformRegistry.class',
+                        'net/saphyra/common/communication/api/permissions/PermissionRegistry.class',
+                        'net/saphyra/common/data/api/generation/Datavia.class',
+                        'net/saphyra/common/data/api/generation/RegistryData.class',
+                        'net/saphyra/common/visual/api/rendering/client/Visoria.class',
+                        'net/saphyra/common/visual/api/rendering/client/RenderBindings.class',
+                        'net/saphyra/common/visual/api/model/client/ModelAssembly.class',
+                        'net/saphyra/common/visual/api/animation/AnimationState.class',
+                        'net/saphyra/common/visual/api/animation/AnimationChannel.class',
+                        'net/saphyra/common/visual/api/animation/client/AnimationClip.class',
+                        'net/saphyra/common/visual/api/animation/client/AnimationController.class',
+                        'net/saphyra/common/visual/api/model/client/ModelCache.class',
                         loader == 'fabric' ? 'fabric.mod.json' : 'META-INF/neoforge.mods.toml'
                 ] as Set
                 if (loader == 'fabric') {

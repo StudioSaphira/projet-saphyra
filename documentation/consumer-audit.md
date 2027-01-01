@@ -1,6 +1,6 @@
 # Phase 3 consumer audit
 
-The reviewed checkouts contain different Minecraft targets. This audit identifies use cases. A 1.21.1 consumer still requires its own port before it can load a 26.4 binary.
+The reviewed checkouts contain different Minecraft targets. This audit identifies use cases. A 1.21.1 consumer still requires its own port before it can load a 26.4.1 binary.
 
 | Project | Existing responsibility observed | Saphyra decision |
 | --- | --- | --- |

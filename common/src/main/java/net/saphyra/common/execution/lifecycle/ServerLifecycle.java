@@ -19,6 +19,9 @@ public final class ServerLifecycle {
     /** The server has finished startup and its initial levels are available. */
     public static final Event<MinecraftServer> STARTED = LifecycleHooks.STARTED.event();
 
+    /** End of a logical server tick, on its owning thread. */
+    public static final Event<MinecraftServer> END_TICK = LifecycleHooks.END_TICK.event();
+
     /** Shutdown has begun. Stop scheduling work and release services that need live levels. */
     public static final Event<MinecraftServer> STOPPING = LifecycleHooks.STOPPING.event();
 

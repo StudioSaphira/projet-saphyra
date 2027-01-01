@@ -9,6 +9,8 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.saphyra.common.execution.api.task.ServerTasks;
 import net.saphyra.common.execution.lifecycle.internal.LifecycleHooks;
 
 /** Maps game bus events to logical server notifications. */
@@ -16,6 +18,8 @@ final class NeoForgeLifecycleBridge {
     private NeoForgeLifecycleBridge() {}
 
     static void register() {
+        ServerTasks.install();
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> LifecycleHooks.END_TICK.publish(event.getServer()));
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerAboutToStartEvent event) -> LifecycleHooks.STARTING.publish(event.getServer()));
         bus.addListener((ServerStartedEvent event) -> LifecycleHooks.STARTED.publish(event.getServer()));

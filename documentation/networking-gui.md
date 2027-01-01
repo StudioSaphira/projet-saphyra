@@ -33,7 +33,7 @@ PlayNetworking.get().register(new ServerboundMessage<>(
 ));
 ```
 
-`MenuRequests.matches` checks the current container ID, runtime menu type and `stillValid(player)`. Add action-specific checks for ownership, permissions, distance, current resources and allowable transitions. Use bounded codecs for strings, collections and byte arrays before allocation. A successfully decoded packet remains untrusted.
+`MenuRequests.matches` checks the current container ID, runtime menu type and `stillValid(player)`. Use the [permission guard](permissions.md) to combine a named server permission with the validator. Add action-specific checks for ownership, permissions, distance, current resources and allowable transitions. Use bounded codecs for strings, collections and byte arrays before allocation. A successfully decoded packet remains untrusted.
 
 The loader supplies the authenticated server player. The validator and handler run consecutively on the Minecraft server thread. A negative decision skips the handler. Keep both callbacks short. In a client-only button callback send the request with `ClientPacketSender.send(new SelectMode(menu.containerId, selectedMode))`. The boolean reports whether the connection supported sending the packet. Rely on server state or an explicit response for the result of the action.
 

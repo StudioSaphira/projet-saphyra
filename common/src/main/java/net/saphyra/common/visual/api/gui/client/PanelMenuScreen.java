@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.saphyra.common.visual.api.rendering.client.GuiSurfaces;
 
 /** A texture-free container screen with a framed panel and recessed active menu slots. */
 public class PanelMenuScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
@@ -34,8 +35,6 @@ public class PanelMenuScreen<M extends AbstractContainerMenu> extends AbstractCo
 
     /** Draws an 18-by-18 backing at absolute GUI coordinates. Override to change slot presentation. */
     protected void drawSlot(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.fill(x, y, x + 18, y + 18, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 17, y + 17, 0xFF373737);
-        graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+        GuiSurfaces.bevel(graphics, x, y, 18, 18, 1, 0xFF373737, 0xFFFFFFFF, 0xFF8B8B8B);
     }
 }

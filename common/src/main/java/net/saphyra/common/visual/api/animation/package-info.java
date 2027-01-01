@@ -1,2 +1,2 @@
-/** Reserved namespace for visual.api.animation in Saphyra. */
+/** Server-authoritative playback snapshots. Visual sampling belongs to the physical client. */
 package net.saphyra.common.visual.api.animation;
